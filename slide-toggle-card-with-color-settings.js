@@ -6,7 +6,7 @@
  */
 
 var SLIDE_TOGGLE_VERSION = '0.6.0';
-console.info('%c SLIDE-TOGGLE-CARD %c v' + SLIDE-TOGGLE-CARD-WITH-COLOR-SETTINGS + ' ', 'color:#fff;background:#03a9f4;font-weight:bold;', 'color:#03a9f4;background:#fff;font-weight:bold;');
+console.info('%c SLIDE-TOGGLE-CARD-WITH-COLOR-SETTINGS %c v' + SLIDE_TOGGLE_VERSION + ' ', 'color:#fff;background:#03a9f4;font-weight:bold;', 'color:#03a9f4;background:#fff;font-weight:bold;');
 
 var KNOB_SIZE = 48;
 var SLIDE_THRESHOLD = 0.75;
