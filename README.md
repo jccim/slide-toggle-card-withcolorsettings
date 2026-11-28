@@ -1,190 +1,167 @@
-# Slide Toggle Card
-Fork from https://github.com/ChadH360/slide-toggle-card/ to add color settings
-A custom card for [Home Assistant](https://www.home-assistant.io) that provides a **bidirectional slide-to-confirm toggle**. Prevents accidental activation by requiring an intentional sliding action. Tracks entity state so the slider reflects the real-world state of your device.
+# Slide Toggle Card (with Color Settings)
 
-Inspired by the original [slide-confirm](https://github.com/itsbrianburton/slide-confirm) card by [itsbrianburton](https://github.com/itsbrianburton).
+A bidirectional slide-to-confirm toggle card for Home Assistant with real-time entity state tracking, full visual editor support, and customizable per-state slider track and knob colors.
+
+> **Credits:** Forked from [ChadH360/slide-toggle-card](https://github.com/ChadH360/slide-toggle-card), originally inspired by [itsbrianburton/slide-confirm](https://github.com/itsbrianburton/slide-confirm).
+
+---
 
 ## Features
 
-- **Bidirectional sliding** — slide right to activate, slide left to deactivate
-- **Entity state tracking** — the slider position automatically reflects the real state of your entity
-- **Unknown state handling** — configurable behaviour when the entity state doesn't match either expected state (useful for devices that don't report position, like some garage shutters)
-- **Intent requirement** — must slide 75% of the way to trigger (prevents accidental activation)
-- **Two layouts** — horizontal (name + slider stacked) or vertical (icon, name, slider)
-- **State-aware icons** — the header icon changes to match the current state and turns blue when active
-- **Native visual editor** — configure everything through the HA GUI with entity pickers, icon pickers, and all options
+- **Bidirectional Slide-to-Confirm:** Slide left-to-right to trigger one service and right-to-left to trigger another, preventing accidental taps on critical entities like locks, garage doors, alarms, or appliances.
+- **Live Entity State Tracking:** Automatically positions the knob and updates labels and icons to reflect the current state of `target_entity`.
+- **Per-State Custom Colors:** Independently style the slider track and knob background colors for the `left`, `right`, and `unknown` states using Hex codes, `rgba()`, or Home Assistant theme CSS variables (`var(--...)`).
+- **Horizontal & Vertical Layouts:** Choose between a compact `horizontal` layout or a centered `vertical` layout (icon, name, and full-width slider).
+- **Unknown State Handling:** Configure whether an unrecognized or `unavailable` entity state disables the slider (`disabled`) or centers the knob (`enabled`) so you can slide in either direction before it snaps back.
+- **Visual UI Editor:** Configure every option—including entities, states, icons, colors, and service calls—directly in the Home Assistant dashboard editor without writing YAML.
+
+---
 
 ## Installation
 
-### HACS (Recommended)
+### Option 1: HACS (Custom Repository)
 
-1. Open HACS in your Home Assistant instance
-2. Click the three dots in the top right → **Custom repositories**
-3. Add this repository URL, select **Dashboard** as the category
-4. Click **Add**, then find "Slide Toggle Card" and install it
-5. Refresh your browser
+1. Open **HACS** in Home Assistant.
+2. Click the three-dot menu (`⋮`) in the top-right corner and select **Custom repositories**.
+3. Enter `https://github.com/jccim/slide-toggle-card-withcolorsettings` as the **Repository**, select **Dashboard** (or **Lovelace**) as the **Category**, and click **Add**.
+4. Locate **Slide Toggle Card (Color Settings)** in HACS and click **Download**.
+5. Reload your browser when prompted.
 
-### Manual
+### Option 2: Manual Installation
 
-1. Download `slide-toggle-card.js` from the [latest release](../../releases/latest)
-2. Copy it to your Home Assistant `config/www` directory
-3. Add the resource: Settings → Dashboards → ⋮ → Resources → Add Resource
-   - URL: `/local/slide-toggle-card.js`
-   - Type: JavaScript Module
-4. Refresh your browser
+1. Download `slide-toggle-card-with-color-settings.js` from the [latest release](https://github.com/jccim/slide-toggle-card-withcolorsettings/releases) (or repository root).
+2. Copy the file into your Home Assistant `/config/www/` folder.
+3. In Home Assistant, go to **Settings → Dashboards**, click the three-dot menu (`⋮`) in the top-right corner, and select **Resources**.
+4. Click **Add Resource**, set the URL to `/local/slide-toggle-card-with-color-settings.js`, choose **JavaScript Module**, and click **Create**.
+5. Hard-refresh your browser (`Ctrl + Shift + R` or `Cmd + Shift + R`).
+
+---
 
 ## Configuration
 
-### Visual Editor
+You can configure the card through the Home Assistant visual card editor or via YAML.
 
-Edit your dashboard, click **Add Card**, search for **Slide Toggle Card** and configure everything through the GUI. All fields have native HA pickers — no YAML needed.
-
-### YAML Configuration
-
-If you prefer YAML, click "Add Card" → "Manual":
-
-```yaml
-type: custom:slide-toggle-card
-name: Kitchen Light
-icon: mdi:lightbulb
-target_entity: light.kitchen
-layout: vertical
-left_state: "off"
-right_state: "on"
-left_text: Slide to turn on
-right_text: Slide to turn off
-unknown_left_text: "<< Turn Off"
-unknown_right_text: "Turn On >>"
-left_icon: mdi:lightbulb-off
-right_icon: mdi:lightbulb-on
-unknown_icon: mdi:lightbulb-question
-unknown_state: disabled
-slide_right_service: light.turn_on
-slide_right_entity: light.kitchen
-slide_left_service: light.turn_off
-slide_left_entity: light.kitchen
-```
-
-### Configuration Reference
+### General & Layout Options
 
 | Option | Type | Required | Default | Description |
-|--------|------|----------|---------|-------------|
-| `name` | string | No | — | Label shown above the slider |
-| `icon` | string | No | — | MDI icon shown in the header |
-| `target_entity` | string | **Yes** | — | Entity ID to track state |
-| `layout` | string | No | `horizontal` | `horizontal` or `vertical` |
-| `left_state` | string | **Yes** | — | Entity state for left position (e.g. `off`, `locked`, `closed`) |
-| `right_state` | string | **Yes** | — | Entity state for right position (e.g. `on`, `unlocked`, `open`) |
-| `left_text` | string | **Yes** | — | Text when entity is in left state |
-| `right_text` | string | **Yes** | — | Text when entity is in right state |
-| `unknown_left_text` | string | No | `Unknown` | Text shown left of knob when state is unknown |
-| `unknown_right_text` | string | No | — | Text shown right of knob when state is unknown |
-| `left_icon` | string | No | `mdi:lock` | Knob icon when in left state |
-| `right_icon` | string | No | `mdi:lock-open` | Knob icon when in right state |
-| `unknown_icon` | string | No | `mdi:help-circle` | Knob icon when state is unknown |
-| `unknown_state` | string | No | `disabled` | `enabled` or `disabled` |
-| `slide_right_service` | string | **Yes** | — | Service to call when sliding right (e.g. `light.turn_on`) |
-| `slide_right_entity` | string | No | — | Target entity for the right slide action |
-| `slide_right_data` | string | No | — | JSON service data for right slide (e.g. `{"option": "Heat"}`) |
-| `slide_left_service` | string | **Yes** | — | Service to call when sliding left (e.g. `light.turn_off`) |
-| `slide_left_entity` | string | No | — | Target entity for the left slide action |
-| `slide_left_data` | string | No | — | JSON service data for left slide (e.g. `{"option": "Cool"}`) |
+| :--- | :--- | :---: | :--- | :--- |
+| `type` | string | **Yes** | — | Must be `custom:slide-toggle-card-with-color-settings`. |
+| `target_entity` | string | **Yes** | — | Entity ID tracked by the slider (e.g., `lock.front_door`). |
+| `name` | string | No | `'My Slider'` | Card title displayed above the slider. |
+| `icon` | string | No | `'mdi:door'` | Header icon displayed next to or above the title. |
+| `layout` | string | No | `'horizontal'` | Card layout: `'horizontal'` or `'vertical'`. |
 
-## Examples
+### Entity States, Text & Icons
 
-### Lock
+| Option | Type | Required | Default | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `left_state` | string | **Yes** | `'off'` | Entity state value that places the knob on the left (e.g., `off`, `locked`, `closed`). |
+| `right_state` | string | **Yes** | `'on'` | Entity state value that places the knob on the right (e.g., `on`, `unlocked`, `open`). |
+| `unknown_state` | string | No | `'disabled'` | Behavior when entity state is neither `left_state` nor `right_state`: `'disabled'` (greyed out) or `'enabled'` (slideable from center, snaps back after 1s). |
+| `left_text` | string | **Yes** | `'Slide Right'` | Track label shown when the entity is in `left_state`. |
+| `right_text` | string | **Yes** | `'Slide Left'` | Track label shown when the entity is in `right_state`. |
+| `unknown_left_text` | string | No | `'Unknown'` | Left-side track label shown in an unknown state. |
+| `unknown_right_text` | string | No | `''` | Right-side track label shown in an unknown state. |
+| `left_icon` | string | No | `'mdi:lock'` | Knob icon shown when in `left_state`. |
+| `right_icon` | string | No | `'mdi:lock-open'` | Knob icon shown when in `right_state`. |
+| `unknown_icon` | string | No | `'mdi:help-circle'` | Knob icon shown when in an unknown state. |
+
+### Per-State Color Options
+
+Accepts any valid CSS color value, including Hex codes (`#4caf50`), translucent `rgba()` values (`rgba(76, 175, 80, 0.2)`), or Home Assistant theme variables (`var(--success-color)`). Leave blank to inherit your active Home Assistant theme colors.
+
+| Option | Type | Required | Default | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `left_slider_color` | string | No | `''` | Slider track background color in `left_state`. |
+| `right_slider_color` | string | No | `''` | Slider track background color in `right_state` (also colors the drag fill). |
+| `unknown_slider_color` | string | No | `''` | Slider track background color in an unknown state. |
+| `left_knob_color` | string | No | `''` | Knob background color in `left_state`. |
+| `right_knob_color` | string | No | `''` | Knob background color in `right_state` (also tints the active icon in `vertical` layout). |
+| `unknown_knob_color` | string | No | `''` | Knob background color in an unknown state. |
+
+### Slide Actions
+
+| Option | Type | Required | Default | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `slide_right_service` | string | **Yes** | — | Service called when sliding left → right (e.g., `cover.open_cover`). |
+| `slide_right_entity` | string | No | — | Target entity ID for `slide_right_service`. |
+| `slide_right_data` | string | No | — | JSON string of extra service parameters (e.g., `'{"option": "Heat"}'`). |
+| `slide_left_service` | string | **Yes** | — | Service called when sliding right → left (e.g., `cover.close_cover`). |
+| `slide_left_entity` | string | No | — | Target entity ID for `slide_left_service`. |
+| `slide_left_data` | string | No | — | JSON string of extra service parameters (e.g., `'{"option": "Cool"}'`). |
+
+---
+
+## YAML Examples
+
+### Garage Door (Custom Colors with Hex & `rgba`)
 
 ```yaml
-type: custom:slide-toggle-card
-name: Front Door
-icon: mdi:door
-target_entity: lock.front_door
+type: custom:slide-toggle-card-with-color-settings
+name: Garage Door
+icon: mdi:garage
 layout: vertical
+target_entity: cover.garage_door
+left_state: closed
+right_state: open
+left_text: Slide to open
+right_text: Slide to close
+left_icon: mdi:garage
+right_icon: mdi:garage-open
+left_slider_color: rgba(76, 175, 80, 0.2)
+left_knob_color: '#4caf50'
+right_slider_color: rgba(244, 67, 54, 0.2)
+right_knob_color: '#f44336'
+unknown_slider_color: '#424242'
+unknown_knob_color: '#9e9e9e'
+slide_right_service: cover.open_cover
+slide_right_entity: cover.garage_door
+slide_left_service: cover.close_cover
+slide_left_entity: cover.garage_door
+```
+
+### Front Door Lock (Horizontal Layout with Theme Variables)
+
+```yaml
+type: custom:slide-toggle-card-with-color-settings
+name: Front Door
+icon: mdi:door-closed-lock
+layout: horizontal
+target_entity: lock.front_door
 left_state: locked
 right_state: unlocked
-left_text: Slide to Unlock
-right_text: Slide to Lock
-unknown_left_text: Lock Unavailable
-left_icon: mdi:lock
-right_icon: mdi:lock-open
-unknown_icon: mdi:help-circle
-unknown_state: disabled
+left_text: Slide to unlock
+right_text: Slide to lock
+left_knob_color: var(--success-color)
+right_knob_color: var(--warning-color)
 slide_right_service: lock.unlock
 slide_right_entity: lock.front_door
 slide_left_service: lock.lock
 slide_left_entity: lock.front_door
 ```
 
-### Garage Shutter (Unknown State Enabled)
-
-For devices that don't report position (e.g. Somfy shutters), set `unknown_state: enabled`. The knob starts in the middle and can be slid in either direction. After the action fires, the knob holds at the end briefly then slides back to the middle.
+### Input Select with Service Data JSON
 
 ```yaml
-type: custom:slide-toggle-card
-name: Garage Shutter
-icon: mdi:garage-variant
-target_entity: cover.garage_shutter
-layout: vertical
-left_state: closed
-right_state: open
-left_text: Slide to Open
-right_text: Slide to Close
-unknown_left_text: "<< Close"
-unknown_right_text: "Open >>"
-left_icon: mdi:garage
-right_icon: mdi:garage-open
-unknown_icon: mdi:garage-alert
-unknown_state: enabled
-slide_right_service: cover.open_cover
-slide_right_entity: cover.garage_shutter
-slide_left_service: cover.close_cover
-slide_left_entity: cover.garage_shutter
-```
-
-### Select Option (e.g. Heating Mode)
-
-Use `slide_right_data` and `slide_left_data` to pass additional service data. This is useful for services like `select.select_option` that need an `option` parameter.
-
-```yaml
-type: custom:slide-toggle-card
-name: Heating Mode
+type: custom:slide-toggle-card-with-color-settings
+name: Thermostat Mode
 icon: mdi:thermostat
-target_entity: select.heating_mode
-layout: vertical
+target_entity: input_select.hvac_mode
 left_state: Cool
 right_state: Heat
-left_text: Slide to Heat
-right_text: Slide to Cool
+unknown_state: enabled
+left_text: Slide for Heat
+right_text: Slide for Cool
+unknown_left_text: Cool
+unknown_right_text: Heat
 left_icon: mdi:snowflake
 right_icon: mdi:fire
-unknown_icon: mdi:thermostat-auto
-unknown_state: disabled
-slide_right_service: select.select_option
-slide_right_entity: select.heating_mode
+left_knob_color: '#2196f3'
+right_knob_color: '#ff5722'
+slide_right_service: input_select.select_option
+slide_right_entity: input_select.hvac_mode
 slide_right_data: '{"option": "Heat"}'
-slide_left_service: select.select_option
-slide_left_entity: select.heating_mode
+slide_left_service: input_select.select_option
+slide_left_entity: input_select.hvac_mode
 slide_left_data: '{"option": "Cool"}'
 ```
-
-### Multiple Sliders
-
-Want multiple sliders? Add multiple cards — HA's grid and stack layouts handle this natively.
-
-## How It Works
-
-1. **Entity state determines slider position** — when HA reports the entity state, the knob moves to the correct side (left for `left_state`, right for `right_state`, middle for anything else).
-
-2. **Sliding triggers actions** — slide the knob 75% of the way across to trigger the corresponding service call. If you don't slide far enough, it snaps back.
-
-3. **Unknown states** — if the entity reports a state that doesn't match `left_state` or `right_state`, the knob sits in the middle. With `unknown_state: disabled`, the slider is greyed out. With `unknown_state: enabled`, you can still slide in either direction — the knob will hold at the end for a moment then slide back to the middle.
-
-4. **Visual feedback** — a fill bar follows the knob in known states (hidden in unknown state). In vertical layout, the header icon changes to match the current state icon and turns blue when in the right state.
-
-## Development
-
-The card is written in plain JavaScript with no build step. The version is logged to the browser console on load — look for `SLIDE-TOGGLE-CARD v0.5.0`.
-
-## License
-
-MIT
