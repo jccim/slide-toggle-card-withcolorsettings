@@ -1,5 +1,5 @@
 # Slide Toggle Card
-
+Fork from https://github.com/ChadH360/slide-toggle-card/ to add color settings
 A custom card for [Home Assistant](https://www.home-assistant.io) that provides a **bidirectional slide-to-confirm toggle**. Prevents accidental activation by requiring an intentional sliding action. Tracks entity state so the slider reflects the real-world state of your device.
 
 Inspired by the original [slide-confirm](https://github.com/itsbrianburton/slide-confirm) card by [itsbrianburton](https://github.com/itsbrianburton).
