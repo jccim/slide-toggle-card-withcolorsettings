@@ -1,5 +1,5 @@
 {
-  "name": "slide-toggle-card",
+  "name": "slide-toggle-card-withcolorsettings",
   "version": "3.0.0",
   "description": "A bidirectional slide-to-confirm toggle card for Home Assistant with entity state tracking",
   "main": "dist/slide-toggle-card.js",
@@ -13,10 +13,10 @@
     "toggle",
     "confirm"
   ],
-  "author": "ChadH360",
+  "author": "jccim",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ChadH360/slide-toggle"
+    "url": "https://github.com/jccim/slide-toggle-card-withcolorsettings"
   }
 }
