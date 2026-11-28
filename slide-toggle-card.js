@@ -1,18 +1,18 @@
 /**
  * Slide Toggle Card for Home Assistant
- * fork from https://github.com/ChadH360/slide-toggle-card/
+ * fork from https://github.com/ChadH360/SLIDE-TOGGLE-CARD-WITH-COLOR-SETTINGS/
  * Inspired by the original slide-confirm card by itsbrianburton
  * (https://github.com/itsbrianburton/slide-confirm)
  */
 
 var SLIDE_TOGGLE_VERSION = '0.6.0';
-console.info('%c SLIDE-TOGGLE-CARD %c v' + SLIDE_TOGGLE_VERSION + ' ', 'color:#fff;background:#03a9f4;font-weight:bold;', 'color:#03a9f4;background:#fff;font-weight:bold;');
+console.info('%c SLIDE-TOGGLE-CARD %c v' + SLIDE-TOGGLE-CARD-WITH-COLOR-SETTINGS + ' ', 'color:#fff;background:#03a9f4;font-weight:bold;', 'color:#03a9f4;background:#fff;font-weight:bold;');
 
 var KNOB_SIZE = 48;
 var SLIDE_THRESHOLD = 0.75;
 var UNKNOWN_HOLD_MS = 1000;
 
-class SlideToggleCard extends HTMLElement {
+class SlideToggleCardWithColorSettings extends HTMLElement {
   constructor() {
     super();
     this._config = null;
@@ -429,4 +429,71 @@ class SlideToggleCard extends HTMLElement {
       '.rh{}' +
       '.hh{display:flex;align-items:center;gap:8px;margin-bottom:8px;color:var(--tx);font-size:14px;font-weight:500}.hh ha-icon{--mdc-icon-size:20px;color:var(--secondary-text-color,#666)}' +
       '.rv{display:flex;flex-direction:column;align-items:center}' +
-      '.iv{--mdc-icon-size:24px;color:
+      '.iv{--mdc-icon-size:24px;color:var(--secondary-text-color,#666);margin-bottom:8px;transition:color 0.3s ease}.iv.active{color:var(--kn)}' +
+      '.nv{font-size:14px;font-weight:500;color:var(--tx);margin-bottom:10px;text-align:center}.rv .tk{width:100%}' +
+      '.tk{position:relative;height:52px;border-radius:26px;background:var(--bg);overflow:hidden;user-select:none;touch-action:none;border:1px solid rgba(0,0,0,0.08);transition:background 0.3s ease}' +
+      '.tk.disabled{opacity:0.4;pointer-events:none}' +
+      '.fl{position:absolute;top:0;left:0;height:100%;background:var(--fl);opacity:0;border-radius:26px;pointer-events:none}' +
+      '.tl,.tr{position:absolute;top:0;bottom:0;display:flex;align-items:center;font-size:14px;font-weight:500;color:var(--tx);opacity:0.7;pointer-events:none;z-index:1}' +
+      '.tl{left:16px}.tr{right:16px}' +
+      '.kb{position:absolute;top:2px;left:0;width:' + KNOB_SIZE + 'px;height:' + KNOB_SIZE + 'px;border-radius:50%;background:var(--kn);display:flex;align-items:center;justify-content:center;cursor:grab;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,0.2);transition:background 0.3s ease}' +
+      '.kb:active{cursor:grabbing;box-shadow:0 4px 12px rgba(0,0,0,0.3)}' +
+      '.kb ha-icon{--mdc-icon-size:24px;color:var(--kt);pointer-events:none}' +
+      '.tk.disabled .kb{background:var(--db)}';
+    root.appendChild(s);
+
+    var card = document.createElement('ha-card');
+    var ct = document.createElement('div');
+    ct.className = 'stc';
+    var rw = document.createElement('div');
+    rw.className = vert ? 'rv' : 'rh';
+
+    if (vert) {
+      if (c.icon) { var ic = document.createElement('ha-icon'); ic.className = 'iv'; ic.id = 'hi'; ic.setAttribute('icon', c.icon); rw.appendChild(ic); }
+      if (c.name) { var nm = document.createElement('div'); nm.className = 'nv'; nm.textContent = c.name; rw.appendChild(nm); }
+    } else if (c.name) {
+      var hd = document.createElement('div'); hd.className = 'hh';
+      if (c.icon) { var hi2 = document.createElement('ha-icon'); hi2.setAttribute('icon', c.icon); hd.appendChild(hi2); }
+      var ns = document.createElement('span'); ns.textContent = c.name; hd.appendChild(ns);
+      rw.appendChild(hd);
+    }
+
+    var tk = document.createElement('div'); tk.className = 'tk'; tk.id = 'track';
+    var fl = document.createElement('div'); fl.className = 'fl'; fl.id = 'fill'; tk.appendChild(fl);
+    var tl = document.createElement('div'); tl.className = 'tl'; tl.id = 'tl'; tk.appendChild(tl);
+    var tr = document.createElement('div'); tr.className = 'tr'; tr.id = 'tr'; tk.appendChild(tr);
+    var kb = document.createElement('div'); kb.className = 'kb'; kb.id = 'knob';
+    var ki = document.createElement('ha-icon'); ki.id = 'ki'; ki.setAttribute('icon', c.unknown_icon || c.left_icon || 'mdi:help-circle'); kb.appendChild(ki);
+
+    kb.addEventListener('pointerdown', function (e) { self._pd(e); });
+    kb.addEventListener('pointermove', function (e) { self._pm(e); });
+    kb.addEventListener('pointerup', function () { self._pu(); });
+    kb.addEventListener('pointercancel', function () { self._pu(); });
+
+    tk.appendChild(kb); rw.appendChild(tk); ct.appendChild(rw);
+    card.appendChild(ct); root.appendChild(card);
+
+    requestAnimationFrame(function () {
+      if (self._hass) {
+        var e = self._hass.states[c.target_entity];
+        self._updateFromState(e ? e.state : undefined);
+      }
+    });
+  }
+
+  getCardSize() { return 2; }
+}
+
+// ─── Register ────────────────────────────────────────────────────────────────
+
+if (!customElements.get('slide-toggle-card-with-color-settings')) {
+  customElements.define('slide-toggle-card-with-color-settings', SlideToggleCardWithColorSettings);
+}
+window.customCards = window.customCards || [];
+if (!window.customCards.some(function (c) { return c.type === 'slide-toggle-card-with-color-settings'; })) {
+  window.customCards.push({
+    type: 'slide-toggle-card-with-color-settings',
+    name: 'Slide Toggle Card (Color Settings)',
+    description: 'A bidirectional slide-to-confirm toggle card with per-state color settings'
+  });
+}
