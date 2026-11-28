@@ -1,6 +1,6 @@
 {
   "name": "slide-toggle-card-with-color-settings",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "A bidirectional slide-to-confirm toggle card for Home Assistant with entity state tracking",
   "main": "dist/slide-toggle-card.js",
   "keywords": [
